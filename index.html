@@ -478,8 +478,10 @@
           .to(".subtitle", { yPercent: 0, opacity: 1, duration: 0.6 }, 1.45)
           .to(".footer", { yPercent: 0, opacity: 1, duration: 0.55 }, 1.85)
           .add(function () {
-            // limpiar will-change al terminar la entrada (no malgastar capas)
-            gsap.set([".char", ".bg-aurora"], { willChange: "auto" });
+            // Limpiar will-change SOLO de las letras: ya no se mueven (salvo
+            // hover puntual). La aurora deriva en bucle perpetuo, así que
+            // conserva will-change:transform para mantener su capa compositada.
+            gsap.set(".char", { willChange: "auto" });
           });
 
         // ----- Loops idle (deriva de aurora + respiración del titular) -----
