@@ -125,21 +125,25 @@
       isolation: isolate;
     }
 
-    /* z0 — aurora de fondo */
+    /* z0 — aurora de fondo.
+       El overflow (inset negativo amplio) da margen para que la deriva use
+       TRANSFORM en vez de background-position: así el blur se rasteriza una
+       sola vez y el compositor solo MUEVE la textura cacheada → sin repaints
+       por frame (clave para 60fps en desktop @2x). */
     .bg-aurora {
-      position: absolute; inset: -10%;
+      position: absolute; inset: -22%;
       z-index: 0;
       background:
         radial-gradient(40% 50% at 22% 28%, var(--c-aurora-1) 0%, transparent 60%),
         radial-gradient(45% 55% at 80% 30%, var(--c-aurora-2) 0%, transparent 62%),
         radial-gradient(50% 60% at 60% 82%, var(--c-aurora-3) 0%, transparent 60%),
         radial-gradient(60% 70% at 40% 60%, #2A1A6E 0%, transparent 70%);
-      background-size: 180% 180%;
+      background-size: 140% 140%;
       background-position: 50% 50%;
       filter: blur(40px) saturate(125%);
       opacity: 0;                        /* GSAP la enciende */
       transform: scale(1.08);
-      will-change: transform, opacity, background-position;
+      will-change: transform, opacity;
     }
 
     /* z1 — luz que sigue el cursor */
@@ -188,6 +192,21 @@
       padding-inline: clamp(24px, 5vw, 64px);
       transform-style: preserve-3d;
       will-change: transform;
+    }
+
+    /* Scrim de legibilidad: oscurece SOLO detrás de la columna de texto para
+       garantizar el subtítulo ≥4.5:1 (AA) en cualquier punto de la aurora, sin
+       apagar el degradado de la derecha. Va detrás del contenido del stage
+       (z-index -1 dentro de su stacking context) y por encima de la aurora.
+       Robusto ante la deriva de la aurora (no depende de un sample point fijo). */
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: -8% -14% -8% -10%;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(120% 100% at 18% 50%,
+        rgba(3,4,8,0.62) 0%, rgba(3,4,8,0.40) 40%, transparent 72%);
     }
 
     .kicker {
@@ -464,8 +483,12 @@
           });
 
         // ----- Loops idle (deriva de aurora + respiración del titular) -----
+        // Deriva por TRANSFORM (xPercent/yPercent/rotation) en lugar de
+        // background-position: el blur queda cacheado y el compositor solo mueve
+        // la capa → 0 repaints/frame. El inset -22% da margen para no exponer
+        // bordes. Canales de transform independientes de la escala de entrada.
         var auroraLoop = gsap.to(".bg-aurora", {
-          backgroundPosition: "70% 60%", duration: 18,
+          xPercent: 7, yPercent: -5, rotation: 2.5, duration: 18,
           ease: "sine.inOut", yoyo: true, repeat: -1
         });
         // Flotación en yPercent (±~2.5% ≈ ±5px) para no chocar con el parallax (canal y).
