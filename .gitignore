@@ -1,0 +1,11 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Node (only used for ad-hoc local QA, never shipped)
+node_modules/
+package-lock.json
+package.json
